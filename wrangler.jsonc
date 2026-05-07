@@ -3,6 +3,8 @@
   "main": "src/index.ts",
   "compatibility_date": "2025-04-01",
   "compatibility_flags": ["nodejs_compat"],
+  // For local dev: wrangler dev uses a local KV store automatically.
+  // For production: replace "id" with your actual KV namespace ID from `wrangler kv namespace create OAUTH_KV`
   "kv_namespaces": [
     {
       "binding": "OAUTH_KV",
@@ -22,9 +24,8 @@
       "tag": "v1",
       "new_classes": ["BitbucketMCP"]
     }
-  ],
-  "vars": {
-    "BITBUCKET_CLIENT_ID": "",
-    "BITBUCKET_CLIENT_SECRET": ""
-  }
+  ]
+  // BITBUCKET_CLIENT_ID and BITBUCKET_CLIENT_SECRET come from:
+  // - Local dev: .dev.vars file
+  // - Production: `wrangler secret put BITBUCKET_CLIENT_ID` / `wrangler secret put BITBUCKET_CLIENT_SECRET`
 }
