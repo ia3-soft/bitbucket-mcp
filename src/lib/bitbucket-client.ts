@@ -14,7 +14,13 @@ export class BitbucketApiError extends Error {
 }
 
 export class BitbucketClient {
-  constructor(private accessToken: string) {}
+  private authHeader: string;
+
+  constructor(token: string, authType: "bearer" | "basic" = "bearer") {
+    this.authHeader = authType === "basic"
+      ? `Basic ${token}`
+      : `Bearer ${token}`;
+  }
 
   async get<T = unknown>(path: string, params?: Record<string, string>): Promise<T> {
     const url = new URL(`${BASE_URL}${path}`);
@@ -26,7 +32,7 @@ export class BitbucketClient {
 
     const response = await fetch(url.toString(), {
       headers: {
-        Authorization: `Bearer ${this.accessToken}`,
+        Authorization: this.authHeader,
         Accept: "application/json",
       },
     });
@@ -42,7 +48,7 @@ export class BitbucketClient {
     const url = `${BASE_URL}${path}`;
     const response = await fetch(url, {
       headers: {
-        Authorization: `Bearer ${this.accessToken}`,
+        Authorization: this.authHeader,
       },
     });
 
