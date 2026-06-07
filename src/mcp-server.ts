@@ -4,7 +4,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
 import { BitbucketClient, BitbucketApiError } from "./lib/bitbucket-client";
 import { registerTools, type ToolResult } from "./register-tools";
-import type { Env } from "./lib/types";
+import type { Env } from "./lib/env";
 
 function textResult(data: unknown): ToolResult {
   return {

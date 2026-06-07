@@ -1,4 +1,4 @@
-import type { Env } from "../lib/types";
+import type { Env } from "../lib/env";
 
 const BITBUCKET_AUTHORIZE_URL = "https://bitbucket.org/site/oauth2/authorize";
 const BITBUCKET_TOKEN_URL = "https://bitbucket.org/site/oauth2/access_token";

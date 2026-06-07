@@ -1,11 +1,8 @@
 // src/lib/types.ts
-
-export interface Env {
-  OAUTH_KV: KVNamespace;
-  MCP_AGENT: DurableObjectNamespace;
-  BITBUCKET_CLIENT_ID: string;
-  BITBUCKET_CLIENT_SECRET: string;
-}
+//
+// Transport-agnostic data types shared by both the Worker and stdio entry
+// points. Worker-only bindings live in env.ts so this file stays free of
+// Workers-runtime globals.
 
 export interface BitbucketTokens {
   accessToken: string;

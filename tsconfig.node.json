@@ -1,0 +1,11 @@
+{
+  // Type-checks the Node stdio entry point (local.ts), which uses Node globals
+  // (process, Buffer) rather than the Workers runtime. The Worker code is
+  // checked by the base tsconfig.json instead.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src/local.ts"],
+  "exclude": ["node_modules", "dist", "test"]
+}
