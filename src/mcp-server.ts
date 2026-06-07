@@ -21,6 +21,14 @@ const workspaceParam = z.string().min(1, "workspace is required").describe("Bitb
 const repoSlugParam = z.string().min(1, "repo_slug is required").describe("Repository slug (e.g., 'my-project')");
 const branchParam = z.string().optional().describe("Branch name (defaults to repo's default branch)");
 
+// Every tool in this server only reads from the Bitbucket API — none mutate.
+const readOnly = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: true,
+} as const;
+
 function textResult(data: unknown): { content: Array<{ type: "text"; text: string }> } {
   return {
     content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }],
@@ -73,6 +81,7 @@ export class BitbucketMCP extends McpAgent<Env> {
       "list_workspaces",
       "List Bitbucket workspaces the authenticated user is a member of. Use this to discover workspace slugs for the other tools.",
       {},
+      readOnly,
       async () => this.withClient((c) => listWorkspaces(c))
     );
 
@@ -82,6 +91,7 @@ export class BitbucketMCP extends McpAgent<Env> {
       "list_repositories",
       "List repositories in a Bitbucket workspace",
       { workspace: workspaceParam },
+      readOnly,
       async ({ workspace }) => this.withClient((c) => listRepositories(c, workspace))
     );
 
@@ -89,6 +99,7 @@ export class BitbucketMCP extends McpAgent<Env> {
       "get_repository",
       "Get details of a specific repository",
       { workspace: workspaceParam, repo_slug: repoSlugParam },
+      readOnly,
       async ({ workspace, repo_slug }) =>
         this.withClient((c) => getRepository(c, workspace, repo_slug))
     );
@@ -99,6 +110,7 @@ export class BitbucketMCP extends McpAgent<Env> {
       "list_branches",
       "List branches in a repository",
       { workspace: workspaceParam, repo_slug: repoSlugParam },
+      readOnly,
       async ({ workspace, repo_slug }) =>
         this.withClient((c) => listBranches(c, workspace, repo_slug))
     );
@@ -107,6 +119,7 @@ export class BitbucketMCP extends McpAgent<Env> {
       "list_tags",
       "List tags in a repository",
       { workspace: workspaceParam, repo_slug: repoSlugParam },
+      readOnly,
       async ({ workspace, repo_slug }) =>
         this.withClient((c) => listTags(c, workspace, repo_slug))
     );
@@ -120,6 +133,7 @@ export class BitbucketMCP extends McpAgent<Env> {
         from: z.string().describe("Source branch or commit"),
         to: z.string().describe("Destination branch or commit"),
       },
+      readOnly,
       async ({ workspace, repo_slug, from, to }) =>
         this.withClient((c) => compareBranches(c, workspace, repo_slug, from, to))
     );
@@ -135,6 +149,7 @@ export class BitbucketMCP extends McpAgent<Env> {
         path: z.string().default("").describe("Directory path (empty for root)"),
         branch: branchParam,
       },
+      readOnly,
       async ({ workspace, repo_slug, path, branch }) =>
         this.withClient(async (c) => {
           const ref = branch || (await getRepository(c, workspace, repo_slug)).defaultBranch;
@@ -151,6 +166,7 @@ export class BitbucketMCP extends McpAgent<Env> {
         path: z.string().describe("File path relative to repo root"),
         branch: branchParam,
       },
+      readOnly,
       async ({ workspace, repo_slug, path, branch }) =>
         this.withClient(async (c) => {
           const ref = branch || (await getRepository(c, workspace, repo_slug)).defaultBranch;
@@ -168,6 +184,7 @@ export class BitbucketMCP extends McpAgent<Env> {
         paths: z.array(z.string()).describe("Array of file paths to read"),
         branch: branchParam,
       },
+      readOnly,
       async ({ workspace, repo_slug, paths, branch }) =>
         this.withClient(async (c) => {
           const ref = branch || (await getRepository(c, workspace, repo_slug)).defaultBranch;
@@ -185,6 +202,7 @@ export class BitbucketMCP extends McpAgent<Env> {
         repo_slug: repoSlugParam,
         query: z.string().describe("Search query string"),
       },
+      readOnly,
       async ({ workspace, repo_slug, query }) =>
         this.withClient((c) => searchCode(c, workspace, repo_slug, query))
     );
@@ -202,6 +220,7 @@ export class BitbucketMCP extends McpAgent<Env> {
           .default("OPEN")
           .describe("PR state to filter by"),
       },
+      readOnly,
       async ({ workspace, repo_slug, state }) =>
         this.withClient((c) => listPullRequests(c, workspace, repo_slug, state))
     );
@@ -214,6 +233,7 @@ export class BitbucketMCP extends McpAgent<Env> {
         repo_slug: repoSlugParam,
         pr_id: z.number().describe("Pull request ID"),
       },
+      readOnly,
       async ({ workspace, repo_slug, pr_id }) =>
         this.withClient((c) => getPullRequest(c, workspace, repo_slug, pr_id))
     );
@@ -226,6 +246,7 @@ export class BitbucketMCP extends McpAgent<Env> {
         repo_slug: repoSlugParam,
         pr_id: z.number().describe("Pull request ID"),
       },
+      readOnly,
       async ({ workspace, repo_slug, pr_id }) =>
         this.withClient((c) => getPullRequestDiff(c, workspace, repo_slug, pr_id))
     );
@@ -238,6 +259,7 @@ export class BitbucketMCP extends McpAgent<Env> {
         repo_slug: repoSlugParam,
         pr_id: z.number().describe("Pull request ID"),
       },
+      readOnly,
       async ({ workspace, repo_slug, pr_id }) =>
         this.withClient((c) => listPullRequestComments(c, workspace, repo_slug, pr_id))
     );
