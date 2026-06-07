@@ -63,79 +63,94 @@ const readOnly = {
 export function registerTools(server: McpServer, withClient: WithClient): void {
   // --- Workspace tools ---
 
-  server.tool(
+  server.registerTool(
     "list_workspaces",
-    "List Bitbucket workspaces the authenticated user is a member of. Use this to discover workspace slugs for the other tools.",
-    {},
-    readOnly,
+    {
+      description:
+        "List Bitbucket workspaces the authenticated user is a member of. Use this to discover workspace slugs for the other tools.",
+      inputSchema: {},
+      annotations: readOnly,
+    },
     async () => withClient((c) => listWorkspaces(c))
   );
 
   // --- Repository tools ---
 
-  server.tool(
+  server.registerTool(
     "list_repositories",
-    "List repositories in a Bitbucket workspace",
-    { workspace: workspaceParam },
-    readOnly,
+    {
+      description: "List repositories in a Bitbucket workspace",
+      inputSchema: { workspace: workspaceParam },
+      annotations: readOnly,
+    },
     async ({ workspace }) => withClient((c) => listRepositories(c, workspace))
   );
 
-  server.tool(
+  server.registerTool(
     "get_repository",
-    "Get details of a specific repository",
-    { workspace: workspaceParam, repo_slug: repoSlugParam },
-    readOnly,
+    {
+      description: "Get details of a specific repository",
+      inputSchema: { workspace: workspaceParam, repo_slug: repoSlugParam },
+      annotations: readOnly,
+    },
     async ({ workspace, repo_slug }) =>
       withClient((c) => getRepository(c, workspace, repo_slug))
   );
 
   // --- Branch tools ---
 
-  server.tool(
+  server.registerTool(
     "list_branches",
-    "List branches in a repository",
-    { workspace: workspaceParam, repo_slug: repoSlugParam },
-    readOnly,
+    {
+      description: "List branches in a repository",
+      inputSchema: { workspace: workspaceParam, repo_slug: repoSlugParam },
+      annotations: readOnly,
+    },
     async ({ workspace, repo_slug }) =>
       withClient((c) => listBranches(c, workspace, repo_slug))
   );
 
-  server.tool(
+  server.registerTool(
     "list_tags",
-    "List tags in a repository",
-    { workspace: workspaceParam, repo_slug: repoSlugParam },
-    readOnly,
+    {
+      description: "List tags in a repository",
+      inputSchema: { workspace: workspaceParam, repo_slug: repoSlugParam },
+      annotations: readOnly,
+    },
     async ({ workspace, repo_slug }) =>
       withClient((c) => listTags(c, workspace, repo_slug))
   );
 
-  server.tool(
+  server.registerTool(
     "compare_branches",
-    "Compare two branches and get the diff",
     {
-      workspace: workspaceParam,
-      repo_slug: repoSlugParam,
-      from: z.string().describe("Source branch or commit"),
-      to: z.string().describe("Destination branch or commit"),
+      description: "Compare two branches and get the diff",
+      inputSchema: {
+        workspace: workspaceParam,
+        repo_slug: repoSlugParam,
+        from: z.string().describe("Source branch or commit"),
+        to: z.string().describe("Destination branch or commit"),
+      },
+      annotations: readOnly,
     },
-    readOnly,
     async ({ workspace, repo_slug, from, to }) =>
       withClient((c) => compareBranches(c, workspace, repo_slug, from, to))
   );
 
   // --- File tools ---
 
-  server.tool(
+  server.registerTool(
     "get_file_tree",
-    "List files and directories at a path in a repository",
     {
-      workspace: workspaceParam,
-      repo_slug: repoSlugParam,
-      path: z.string().default("").describe("Directory path (empty for root)"),
-      branch: branchParam,
+      description: "List files and directories at a path in a repository",
+      inputSchema: {
+        workspace: workspaceParam,
+        repo_slug: repoSlugParam,
+        path: z.string().default("").describe("Directory path (empty for root)"),
+        branch: branchParam,
+      },
+      annotations: readOnly,
     },
-    readOnly,
     async ({ workspace, repo_slug, path, branch }) =>
       withClient(async (c) => {
         const ref = branch || (await getRepository(c, workspace, repo_slug)).defaultBranch;
@@ -143,16 +158,18 @@ export function registerTools(server: McpServer, withClient: WithClient): void {
       })
   );
 
-  server.tool(
+  server.registerTool(
     "read_file",
-    "Read the content of a single file",
     {
-      workspace: workspaceParam,
-      repo_slug: repoSlugParam,
-      path: z.string().describe("File path relative to repo root"),
-      branch: branchParam,
+      description: "Read the content of a single file",
+      inputSchema: {
+        workspace: workspaceParam,
+        repo_slug: repoSlugParam,
+        path: z.string().describe("File path relative to repo root"),
+        branch: branchParam,
+      },
+      annotations: readOnly,
     },
-    readOnly,
     async ({ workspace, repo_slug, path, branch }) =>
       withClient(async (c) => {
         const ref = branch || (await getRepository(c, workspace, repo_slug)).defaultBranch;
@@ -161,16 +178,19 @@ export function registerTools(server: McpServer, withClient: WithClient): void {
       })
   );
 
-  server.tool(
+  server.registerTool(
     "read_multiple_files",
-    "Read multiple files in one call. Returns partial results if some files fail.",
     {
-      workspace: workspaceParam,
-      repo_slug: repoSlugParam,
-      paths: z.array(z.string()).describe("Array of file paths to read"),
-      branch: branchParam,
+      description:
+        "Read multiple files in one call. Returns partial results if some files fail.",
+      inputSchema: {
+        workspace: workspaceParam,
+        repo_slug: repoSlugParam,
+        paths: z.array(z.string()).describe("Array of file paths to read"),
+        branch: branchParam,
+      },
+      annotations: readOnly,
     },
-    readOnly,
     async ({ workspace, repo_slug, paths, branch }) =>
       withClient(async (c) => {
         const ref = branch || (await getRepository(c, workspace, repo_slug)).defaultBranch;
@@ -180,72 +200,82 @@ export function registerTools(server: McpServer, withClient: WithClient): void {
 
   // --- Search tool ---
 
-  server.tool(
+  server.registerTool(
     "search_code",
-    "Search for code across a repository",
     {
-      workspace: workspaceParam,
-      repo_slug: repoSlugParam,
-      query: z.string().describe("Search query string"),
+      description: "Search for code across a repository",
+      inputSchema: {
+        workspace: workspaceParam,
+        repo_slug: repoSlugParam,
+        query: z.string().describe("Search query string"),
+      },
+      annotations: readOnly,
     },
-    readOnly,
     async ({ workspace, repo_slug, query }) =>
       withClient((c) => searchCode(c, workspace, repo_slug, query))
   );
 
   // --- Pull request tools ---
 
-  server.tool(
+  server.registerTool(
     "list_pull_requests",
-    "List pull requests in a repository",
     {
-      workspace: workspaceParam,
-      repo_slug: repoSlugParam,
-      state: z
-        .enum(["OPEN", "MERGED", "DECLINED", "SUPERSEDED"])
-        .default("OPEN")
-        .describe("PR state to filter by"),
+      description: "List pull requests in a repository",
+      inputSchema: {
+        workspace: workspaceParam,
+        repo_slug: repoSlugParam,
+        state: z
+          .enum(["OPEN", "MERGED", "DECLINED", "SUPERSEDED"])
+          .default("OPEN")
+          .describe("PR state to filter by"),
+      },
+      annotations: readOnly,
     },
-    readOnly,
     async ({ workspace, repo_slug, state }) =>
       withClient((c) => listPullRequests(c, workspace, repo_slug, state))
   );
 
-  server.tool(
+  server.registerTool(
     "get_pull_request",
-    "Get details of a specific pull request",
     {
-      workspace: workspaceParam,
-      repo_slug: repoSlugParam,
-      pr_id: z.number().describe("Pull request ID"),
+      description: "Get details of a specific pull request",
+      inputSchema: {
+        workspace: workspaceParam,
+        repo_slug: repoSlugParam,
+        pr_id: z.number().describe("Pull request ID"),
+      },
+      annotations: readOnly,
     },
-    readOnly,
     async ({ workspace, repo_slug, pr_id }) =>
       withClient((c) => getPullRequest(c, workspace, repo_slug, pr_id))
   );
 
-  server.tool(
+  server.registerTool(
     "get_pull_request_diff",
-    "Get the diff for a pull request",
     {
-      workspace: workspaceParam,
-      repo_slug: repoSlugParam,
-      pr_id: z.number().describe("Pull request ID"),
+      description: "Get the diff for a pull request",
+      inputSchema: {
+        workspace: workspaceParam,
+        repo_slug: repoSlugParam,
+        pr_id: z.number().describe("Pull request ID"),
+      },
+      annotations: readOnly,
     },
-    readOnly,
     async ({ workspace, repo_slug, pr_id }) =>
       withClient((c) => getPullRequestDiff(c, workspace, repo_slug, pr_id))
   );
 
-  server.tool(
+  server.registerTool(
     "list_pull_request_comments",
-    "List comments on a pull request",
     {
-      workspace: workspaceParam,
-      repo_slug: repoSlugParam,
-      pr_id: z.number().describe("Pull request ID"),
+      description: "List comments on a pull request",
+      inputSchema: {
+        workspace: workspaceParam,
+        repo_slug: repoSlugParam,
+        pr_id: z.number().describe("Pull request ID"),
+      },
+      annotations: readOnly,
     },
-    readOnly,
     async ({ workspace, repo_slug, pr_id }) =>
       withClient((c) => listPullRequestComments(c, workspace, repo_slug, pr_id))
   );
