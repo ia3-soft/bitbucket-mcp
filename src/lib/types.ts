@@ -17,6 +17,13 @@ export interface UserConfig {
   workspaces: string[];
 }
 
+export interface BitbucketWorkspace {
+  slug: string;
+  name: string;
+  uuid: string;
+  isPrivate: boolean;
+}
+
 export interface BitbucketRepository {
   slug: string;
   name: string;

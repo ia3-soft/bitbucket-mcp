@@ -4,6 +4,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import { BitbucketClient, BitbucketApiError } from "./lib/bitbucket-client";
+import { listWorkspaces } from "./tools/workspaces";
 import { listRepositories, getRepository } from "./tools/repositories";
 import { listBranches, listTags, compareBranches } from "./tools/branches";
 import { getFileTree, readFile, readMultipleFiles } from "./tools/files";
@@ -66,6 +67,15 @@ export class BitbucketMCP extends McpAgent<Env> {
   }
 
   async init() {
+    // --- Workspace tools ---
+
+    this.server.tool(
+      "list_workspaces",
+      "List Bitbucket workspaces the authenticated user is a member of. Use this to discover workspace slugs for the other tools.",
+      {},
+      async () => this.withClient((c) => listWorkspaces(c))
+    );
+
     // --- Repository tools ---
 
     this.server.tool(

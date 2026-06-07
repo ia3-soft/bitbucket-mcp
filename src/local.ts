@@ -15,6 +15,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 
 import { BitbucketClient, BitbucketApiError } from "./lib/bitbucket-client";
+import { listWorkspaces } from "./tools/workspaces";
 import { listRepositories, getRepository } from "./tools/repositories";
 import { listBranches, listTags, compareBranches } from "./tools/branches";
 import { getFileTree, readFile, readMultipleFiles } from "./tools/files";
@@ -78,6 +79,12 @@ async function withClient<T>(fn: (client: BitbucketClient) => Promise<T>) {
 
 // --- Server setup ---
 const server = new McpServer({ name: "Bitbucket (local)", version: "0.1.0" });
+
+// Workspace tools
+server.tool("list_workspaces", "List Bitbucket workspaces the authenticated user is a member of. Use this to discover workspace slugs for the other tools.",
+  {},
+  async () => withClient((c) => listWorkspaces(c))
+);
 
 // Repository tools
 server.tool("list_repositories", "List repositories in a Bitbucket workspace",
