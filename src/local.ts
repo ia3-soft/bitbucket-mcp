@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 /**
  * Local stdio MCP server for testing with Claude Desktop.
- * Uses Bitbucket App Password instead of OAuth.
+ * Uses a token instead of OAuth. Two options (checked in order):
  *
- * Set BITBUCKET_USERNAME and BITBUCKET_APP_PASSWORD in environment.
- * Create an App Password at: https://bitbucket.org/account/settings/app-passwords/
+ * 1. BITBUCKET_ACCESS_TOKEN — a Repository or Workspace Access Token (Bearer auth, no username).
+ *    Create one under Repository settings > Access tokens (read scopes are enough).
+ * 2. BITBUCKET_EMAIL + BITBUCKET_API_TOKEN — an Atlassian API token (Basic auth).
+ *    Create one at: https://id.atlassian.com/manage-profile/security/api-tokens
+ *
+ * Note: Bitbucket App Passwords are deprecated and stop working in mid-2026.
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -22,19 +26,29 @@ import {
   listPullRequestComments,
 } from "./tools/pull-requests";
 
-// --- Auth via App Password (Basic Auth) ---
-const username = process.env.BITBUCKET_USERNAME;
-const appPassword = process.env.BITBUCKET_APP_PASSWORD;
+// --- Auth via token ---
+// Preferred: Repository/Workspace Access Token (Bearer, no username needed)
+const accessToken = process.env.BITBUCKET_ACCESS_TOKEN;
+// Fallback: Atlassian API token (Basic auth with account email)
+const email = process.env.BITBUCKET_EMAIL;
+const apiToken = process.env.BITBUCKET_API_TOKEN;
 
-if (!username || !appPassword) {
-  console.error("Missing BITBUCKET_USERNAME or BITBUCKET_APP_PASSWORD environment variables.");
-  console.error("Create an App Password at: https://bitbucket.org/account/settings/app-passwords/");
+let token: string;
+let authType: "bearer" | "basic";
+
+if (accessToken) {
+  token = accessToken;
+  authType = "bearer";
+} else if (email && apiToken) {
+  token = Buffer.from(`${email}:${apiToken}`).toString("base64");
+  authType = "basic";
+} else {
+  console.error("Missing credentials. Provide one of:");
+  console.error("  BITBUCKET_ACCESS_TOKEN  (Repository/Workspace Access Token — recommended)");
+  console.error("  BITBUCKET_EMAIL + BITBUCKET_API_TOKEN  (Atlassian API token)");
+  console.error("Create an API token at: https://id.atlassian.com/manage-profile/security/api-tokens");
   process.exit(1);
 }
-
-// Bitbucket App Passwords use Basic Auth, which returns a bearer-style token
-// We'll modify the client to support Basic Auth directly
-const basicToken = Buffer.from(`${username}:${appPassword}`).toString("base64");
 
 // --- Shared helpers ---
 const workspaceParam = z.string().describe("Bitbucket workspace slug (e.g., 'bamboosoftpanda')");
@@ -51,7 +65,7 @@ function errorResult(message: string) {
 
 async function withClient<T>(fn: (client: BitbucketClient) => Promise<T>) {
   try {
-    const client = new BitbucketClient(basicToken, "basic");
+    const client = new BitbucketClient(token, authType);
     const result = await fn(client);
     return textResult(result);
   } catch (err) {
