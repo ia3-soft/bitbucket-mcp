@@ -11,7 +11,8 @@ interface RawPR {
   destination: { branch: { name: string } };
   created_on: string;
   updated_on: string;
-  reviewers: Array<{ display_name: string }>;
+  // Only present on the single-PR detail endpoint; the list endpoint omits it.
+  reviewers?: Array<{ display_name: string }>;
   comment_count: number;
 }
 
@@ -34,7 +35,7 @@ function toPR(raw: RawPR): BitbucketPullRequest {
     destBranch: raw.destination.branch.name,
     createdOn: raw.created_on,
     updatedOn: raw.updated_on,
-    reviewers: raw.reviewers.map((r) => r.display_name),
+    reviewers: (raw.reviewers ?? []).map((r) => r.display_name),
     commentCount: raw.comment_count,
   };
 }
