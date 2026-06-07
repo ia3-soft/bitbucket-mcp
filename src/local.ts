@@ -51,8 +51,8 @@ if (accessToken) {
 }
 
 // --- Shared helpers ---
-const workspaceParam = z.string().describe("Bitbucket workspace slug (e.g., 'bamboosoftpanda')");
-const repoSlugParam = z.string().describe("Repository slug (e.g., 'my-project')");
+const workspaceParam = z.string().min(1, "workspace is required").describe("Bitbucket workspace slug (e.g., 'acme-team')");
+const repoSlugParam = z.string().min(1, "repo_slug is required").describe("Repository slug (e.g., 'my-project')");
 const branchParam = z.string().optional().describe("Branch name (defaults to repo's default branch)");
 
 function textResult(data: unknown) {
