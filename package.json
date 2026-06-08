@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "description": "Read-only Model Context Protocol server for Bitbucket Cloud",
+  "license": "MIT",
+  "author": "Eric Goulet (https://github.com/NinjaDev06)",
   "scripts": {
     "dev": "wrangler dev",
     "dev:local": "tsx src/local.ts",
