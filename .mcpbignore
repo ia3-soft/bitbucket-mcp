@@ -1,0 +1,16 @@
+# Everything needed at runtime is bundled into dist/local.js, so the .mcpb
+# only needs the manifest, the built bundle, and docs. Exclude the rest.
+node_modules/
+src/
+test/
+.git/
+.wrangler/
+.dev.vars
+*.mcpb
+tsconfig*.json
+vitest.config.ts
+wrangler.jsonc
+worker-configuration.d.ts
+package-lock.json
+.gitignore
+.mcpbignore

@@ -1,0 +1,61 @@
+{
+  "manifest_version": "0.3",
+  "name": "bitbucket-mcp",
+  "display_name": "Bitbucket (read-only)",
+  "version": "0.1.0",
+  "description": "Read-only access to Bitbucket Cloud — repositories, branches, files, code search, and pull requests.",
+  "long_description": "Lets an AI assistant browse Bitbucket Cloud read-only: list workspaces and repositories, read files and file trees, search code, compare branches, and inspect pull requests and their diffs/comments. All tools are read-only and never modify anything.",
+  "author": {
+    "name": "Eric Goulet",
+    "url": "https://github.com/NinjaDev06"
+  },
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "dist/local.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/dist/local.js"],
+      "env": {
+        "BITBUCKET_EMAIL": "${user_config.bitbucket_email}",
+        "BITBUCKET_API_TOKEN": "${user_config.bitbucket_api_token}"
+      }
+    }
+  },
+  "user_config": {
+    "bitbucket_email": {
+      "type": "string",
+      "title": "Atlassian account email",
+      "description": "The email address of your Atlassian/Bitbucket account.",
+      "required": true
+    },
+    "bitbucket_api_token": {
+      "type": "string",
+      "title": "Bitbucket API token",
+      "description": "An Atlassian API token with Bitbucket read scopes. Create one at https://id.atlassian.com/manage-profile/security/api-tokens",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "tools": [
+    { "name": "list_workspaces", "description": "List workspaces you're a member of" },
+    { "name": "list_repositories", "description": "List repositories in a workspace" },
+    { "name": "get_repository", "description": "Get details of a repository" },
+    { "name": "list_branches", "description": "List branches in a repository" },
+    { "name": "list_tags", "description": "List tags in a repository" },
+    { "name": "compare_branches", "description": "Diff two branches or commits" },
+    { "name": "get_file_tree", "description": "List files/directories at a path" },
+    { "name": "read_file", "description": "Read a single file's content" },
+    { "name": "read_multiple_files", "description": "Read several files in one call" },
+    { "name": "search_code", "description": "Search code across a repository" },
+    { "name": "list_pull_requests", "description": "List pull requests (filter by state)" },
+    { "name": "get_pull_request", "description": "Get details of a pull request" },
+    { "name": "get_pull_request_diff", "description": "Get a pull request's diff" },
+    { "name": "list_pull_request_comments", "description": "List comments on a pull request" }
+  ],
+  "compatibility": {
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  }
+}
