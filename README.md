@@ -50,7 +50,10 @@ runs the bundled extension with its own runtime.
    the downloaded `.mcpb` file.
 3. When prompted, enter your **Atlassian account email** and **API token**
    (stored securely in your OS keychain).
-4. Ask Claude to "list my Bitbucket workspaces" to confirm it works.
+4. **Enable the extension** — it installs disabled by default, so flip its
+   toggle **on** in **Settings → Extensions**. The server won't start until
+   you do.
+5. Ask Claude to "list my Bitbucket workspaces" to confirm it works.
 
 ## Install from source (developers)
 
