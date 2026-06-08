@@ -45,7 +45,7 @@ The easiest way — no terminal, no Node.js, no config files. Claude Desktop
 runs the bundled extension with its own runtime.
 
 1. Download `bitbucket-mcp.mcpb` from the
-   [latest release](https://github.com/<owner>/bitbucket-mcp/releases).
+   [latest release](https://github.com/ia3-soft/bitbucket-mcp/releases).
 2. In Claude Desktop: **Settings → Extensions → Install Extension…** and select
    the downloaded `.mcpb` file.
 3. When prompted, enter your **Atlassian account email** and **API token**
@@ -57,7 +57,7 @@ runs the bundled extension with its own runtime.
 Requires Node.js 20+.
 
 ```sh
-git clone https://github.com/<owner>/bitbucket-mcp.git
+git clone https://github.com/ia3-soft/bitbucket-mcp.git
 cd bitbucket-mcp
 npm install
 ```
